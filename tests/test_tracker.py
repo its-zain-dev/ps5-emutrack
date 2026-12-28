@@ -388,6 +388,27 @@ class SeoTests(unittest.TestCase):
         ):
             self.assertIn(kw, combined, f"Missing focus keyword in site HTML: {kw}")
 
+    def test_discovery_hubs_are_linked_canonical_and_in_sitemap(self) -> None:
+        payload = self._sample_payload()
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            (site / "index.html").write_text((registry.ROOT / "site" / "index.html").read_text(encoding="utf-8"), encoding="utf-8")
+            seo.generate(payload, site, previous_sitemap_url=None)
+            sitemap = (site / "sitemap.xml").read_text(encoding="utf-8")
+            home = (site / "index.html").read_text(encoding="utf-8")
+            for slug, heading in (("emulators", "PS5 emulator list"), ("compatibility", "PS5 emulator game compatibility list"), ("releases", "Latest PS5 emulator releases")):
+                text = (site / slug / "index.html").read_text(encoding="utf-8")
+                self.assertIn(f'rel="canonical" href="{seo.BASE_URL}/{slug}/"', text)
+                self.assertIn(heading, text)
+                self.assertIn(f"<loc>{seo.BASE_URL}/{slug}/</loc>", sitemap)
+                self.assertIn(f'href="./{slug}/"', home)
+            directory = (site / "emulators" / "index.html").read_text(encoding="utf-8")
+            self.assertIn("ZenithPS5", directory)
+            self.assertIn("KytyPS5-Native", directory)
+            compatibility = (site / "compatibility" / "index.html").read_text(encoding="utf-8")
+            self.assertIn("Grand Theft Auto VI", compatibility)
+            self.assertIn("source-backed result", compatibility)
+
     def test_heading_hierarchy_has_no_skips(self) -> None:
         class HeadingParser(HTMLParser):
             def __init__(self) -> None:
