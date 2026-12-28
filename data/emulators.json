@@ -132,6 +132,18 @@
       "addedAt": "2026-11-21"
     },
     {
+      "id": "kernelfive",
+      "name": "KernelFive",
+      "repo": "voxreals/KernelFive",
+      "category": "ps5",
+      "tier": "community",
+      "platforms": [
+        "Windows"
+      ],
+      "summary": "Experimental C++23 Windows PS5 emulation foundation with CPU decoding, execution and subsystem scaffolding; no verified commercial-game compatibility.",
+      "addedAt": "2026-12-28"
+    },
+    {
       "id": "metaspero",
       "name": "Metaspero",
       "repo": "alamshafil/metaspero",
@@ -359,6 +371,18 @@
       "addedAt": "2026-11-15"
     },
     {
+      "id": "zenithps5",
+      "name": "ZenithPS5",
+      "repo": "Zeemoud/ZenithPS5",
+      "category": "ps5",
+      "tier": "community",
+      "platforms": [
+        "Linux"
+      ],
+      "summary": "Experimental C++20 HLE foundation with ELF loading and native x86-64 execution; PS5 formats, system libraries and GPU are not implemented.",
+      "addedAt": "2026-12-28"
+    },
+    {
       "id": "zeno5",
       "name": "Zeno5",
       "repo": "tossdace/Zeno5",
@@ -436,6 +460,19 @@
       "addedAt": "2026-11-15"
     },
     {
+      "id": "kytyps5-emiriley",
+      "name": "KytyPS5 Emiriley",
+      "repo": "Emiriley/KytyPS5-Emiriley",
+      "category": "fork",
+      "tier": "community",
+      "platforms": [
+        "Windows"
+      ],
+      "summary": "KytyPS5 fork focused on SILENT HILL: The Short Message, with shader caching and optional performance changes; developer-reported gameplay, not independently verified.",
+      "addedAt": "2026-12-28",
+      "forkOf": "kytyps5"
+    },
+    {
       "id": "kytyps5-gta5-fixes",
       "name": "KytyPS5 GTA5 Fixes",
       "repo": "CheesyPoofs346/KytyPS5-gta5-fixes",
@@ -463,6 +500,19 @@
       "addedAt": "2026-11-15"
     },
     {
+      "id": "kytyps5-native-mastag",
+      "name": "KytyPS5 Native (MastaG)",
+      "repo": "MastaG/KytyPS5-Native",
+      "category": "fork",
+      "tier": "community",
+      "platforms": [
+        "Linux"
+      ],
+      "summary": "Experimental native fork targeting AMD BC-250 hardware; documented GTA VI in-game progress with stalls and instability, not playable.",
+      "addedAt": "2026-12-28",
+      "forkOf": "kytyps5-native"
+    },
+    {
       "id": "kytyps5-tmnt",
       "name": "KytyPS5 TMNT",
       "repo": "edfwasd1234/KytyPS5-tmnt",
@@ -487,6 +537,32 @@
       ],
       "summary": "KytyPS5 fork with experimental game-specific patches for Marvel's Wolverine.",
       "addedAt": "2026-11-15"
+    },
+    {
+      "id": "kytyps5-wolverine-amd",
+      "name": "KytyPS5 Wolverine AMD",
+      "repo": "Kovcsvok/KytyPS5",
+      "category": "fork",
+      "tier": "community",
+      "platforms": [
+        "Windows"
+      ],
+      "summary": "KytyPS5-derived Wolverine research branch focused on AMD RDNA4 performance, with measured experiments and provisional optimizations.",
+      "addedAt": "2026-12-28",
+      "forkOf": "kytyps5"
+    },
+    {
+      "id": "kytyps5-native",
+      "name": "KytyPS5-Native",
+      "repo": "superkeka/KytyPS5-Native",
+      "category": "fork",
+      "tier": "community",
+      "platforms": [
+        "Linux"
+      ],
+      "forkOf": "kytyps5",
+      "summary": "KytyPS5 fork targeting the AMD BC-250 PS5-derived APU with native GPU command execution under Linux and Vulkan presentation; experimental.",
+      "addedAt": "2026-12-28"
     },
     {
       "id": "kytyps5-supermedo",
@@ -516,6 +592,19 @@
       "addedAt": "2026-11-21"
     },
     {
+      "id": "osprey",
+      "name": "Osprey",
+      "repo": "sachin1024-92/Osprey",
+      "category": "fork",
+      "tier": "community",
+      "platforms": [
+        "Windows"
+      ],
+      "summary": "KytyPS5 fork with redesigned launcher, standard ELF homebrew support and extra Intel CPU instruction handling.",
+      "addedAt": "2026-12-28",
+      "forkOf": "kytyps5"
+    },
+    {
       "id": "anyplay-launcher",
       "name": "AnyPlay Launcher",
       "repo": "anyplaynet/launcher",
@@ -527,19 +616,6 @@
         "Linux"
       ],
       "summary": "Rust console-style launcher for AnyPS5 games with controller, trophy, save, and online play support.",
-      "addedAt": "2026-11-21"
-    },
-    {
-      "id": "anyps5-arm",
-      "name": "AnyPS5-ARM",
-      "repo": "AnyTogether/AnyPS5-ARM",
-      "category": "port",
-      "tier": "community",
-      "forkOf": "anyps5",
-      "platforms": [
-        "macOS"
-      ],
-      "summary": "Apple Silicon macOS port of AnyPS5 for running relinked PlayStation 5 titles natively on Mac.",
       "addedAt": "2026-11-21"
     },
     {
@@ -598,6 +674,19 @@
       "addedAt": "2026-11-21"
     },
     {
+      "id": "anyps5-arm",
+      "name": "AnyPS5-ARM",
+      "repo": "AnyTogether/AnyPS5-ARM",
+      "category": "port",
+      "tier": "community",
+      "forkOf": "anyps5",
+      "platforms": [
+        "macOS"
+      ],
+      "summary": "Apple Silicon macOS port of AnyPS5 for running relinked PlayStation 5 titles natively on Mac.",
+      "addedAt": "2026-11-21"
+    },
+    {
       "id": "emufive",
       "name": "EmuFive",
       "repo": "blue0x1/EmuFive",
@@ -609,6 +698,21 @@
       ],
       "summary": "Runs KytyPS5 on jailbroken PlayStation 4 consoles via Linux and PS4 Multiboot.",
       "addedAt": "2026-11-15"
+    },
+    {
+      "id": "emustation5",
+      "name": "EmuStation5",
+      "repo": "Hugoe031/EmuStation5",
+      "category": "port",
+      "tier": "community",
+      "platforms": [
+        "Windows",
+        "Linux",
+        "macOS"
+      ],
+      "summary": "KytyPS5-derived launcher with console-style interface, detached console mode and compatibility database mirror; macOS experimental.",
+      "addedAt": "2026-12-28",
+      "forkOf": "kytyps5"
     },
     {
       "id": "kytx",
@@ -736,6 +840,19 @@
       ],
       "summary": "Console-style PC game launcher powered by KytyPS5 with library management, profiles, saves, and trophies.",
       "addedAt": "2026-11-21"
+    },
+    {
+      "id": "prospero-apple-silicon",
+      "name": "Prospero (Apple Silicon)",
+      "repo": "LuizDusky/Prospero",
+      "category": "port",
+      "tier": "community",
+      "platforms": [
+        "macOS"
+      ],
+      "summary": "Experimental KyTx fork for native Apple Silicon: embedded FEXCore x86-64 translation and Metal graphics backend.",
+      "addedAt": "2026-12-28",
+      "forkOf": "kytx"
     },
     {
       "id": "sharpdroid",

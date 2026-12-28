@@ -265,14 +265,15 @@ def main(argv: list[str]) -> int:
             print("[warn] no GITHUB_TOKEN set; unauthenticated limit is 60 requests/hour", file=sys.stderr)
         fetched_payload = build(reg, gh, previous)
 
+    c = fetched_payload["fetch"]
+    # Never replace a published snapshot with a completely unsuccessful refresh.
+    # A previous snapshot is a fallback for individual projects, not evidence of a successful build.
+    if not args.offline and c["ok"] == 0:
+        print("No GitHub projects fully refreshed; keeping the previous published snapshot.", file=sys.stderr)
+        return 1
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(fetched_payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    c = fetched_payload["fetch"]
     print(f"Wrote {out} · {len(fetched_payload['emulators'])} emulators · ok={c['ok']} stale={c['stale']} missing={c['missing']}")
-    # Fail the deploy only if GitHub was unreachable for (almost) everything AND there is no snapshot.
-    if not args.offline and c["ok"] == 0 and not previous:
-        print("GitHub API unreachable and no previous snapshot; refusing to publish empty data.", file=sys.stderr)
-        return 1
     if not args.no_html:
         seo_counts = seo.generate(
             fetched_payload,

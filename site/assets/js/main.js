@@ -786,10 +786,13 @@ function renderStats(data) {
     `${formatNumber(totalReports)}`,
     `${verifiedCount} verified · ${totalReports - verifiedCount} unverified`,
   );
-  setStat('updated', relativeTime(data.generatedAt), data.generatedAt || '');
+  const cached = data.fetch?.stale || 0;
+  const missing = data.fetch?.missing || 0;
+  const refreshStatus = cached || missing ? ` · ${cached} cached, ${missing} unavailable` : '';
+  setStat('updated', relativeTime(data.generatedAt) + refreshStatus, (data.generatedAt || '') + refreshStatus);
 
   if (els.footerUpdated && data.generatedAt) {
-    els.footerUpdated.textContent = `Updated ${relativeTime(data.generatedAt)}`;
+    els.footerUpdated.textContent = `Checked ${relativeTime(data.generatedAt)}${refreshStatus}`;
     els.footerUpdated.title = data.generatedAt;
   }
 }
@@ -1691,8 +1694,12 @@ async function init() {
   } catch (err) {
     console.error('Failed to load data.json', err);
     if (els.emuGrid) {
-      els.emuGrid.innerHTML =
-        '<div class="empty">Could not load tracker data. Try reloading, or check <a href="./data.json">data.json</a>.</div>';
+      if (els.emuGrid.querySelector('article')) {
+        if (els.emuCount) els.emuCount.textContent = 'Live data unavailable. Showing the pre-rendered snapshot; interactive filters may not work.';
+      } else {
+        els.emuGrid.innerHTML =
+          '<div class="empty">Could not load tracker data. Try reloading, or check <a href="./data.json">data.json</a>.</div>';
+      }
     }
     showToast('Could not load tracker data.');
   }

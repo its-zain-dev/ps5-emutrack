@@ -143,6 +143,32 @@
         "forbidden west",
         "horizon"
       ]
+    },
+    {
+      "id": "the-ascent",
+      "title": "The Ascent",
+      "aliases": [
+        "ascent"
+      ]
+    },
+    {
+      "id": "shovel-knight-dig",
+      "title": "Shovel Knight Dig",
+      "aliases": [
+        "shovel knight"
+      ]
+    },
+    {
+      "id": "the-long-dark",
+      "title": "The Long Dark",
+      "aliases": [
+        "long dark"
+      ]
+    },
+    {
+      "id": "saros",
+      "title": "Saros",
+      "aliases": []
     }
   ]
 }

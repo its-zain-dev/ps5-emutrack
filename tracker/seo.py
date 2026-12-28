@@ -306,11 +306,14 @@ def _render_home_stats(payload: dict[str, Any], now: datetime) -> str:
         for e in emulators
         if (dt := parse_iso_dt((e.get("release") or {}).get("publishedAt"))) and (now - dt).total_seconds() <= 7 * 86400
     )
+    cached = payload.get("fetch", {}).get("stale", 0)
+    missing = payload.get("fetch", {}).get("missing", 0)
+    status = f" · {cached} cached, {missing} unavailable" if cached or missing else ""
     return (
         f'<div><dt>Projects tracked</dt><dd data-stat="projects">{len(emulators)}</dd></div>'
         f'<div><dt>Releases this week</dt><dd data-stat="weekly">{weekly}</dd></div>'
         f'<div><dt>Compatibility reports</dt><dd data-stat="reports">{len(reports)}</dd></div>'
-        f'<div><dt>Data refreshed</dt><dd data-stat="updated">{esc(fmt_date(payload.get("generatedAt")))}</dd></div>'
+        f'<div><dt>Last data check</dt><dd data-stat="updated">{esc(fmt_date(payload.get("generatedAt")) + status)}</dd></div>'
     )
 
 
@@ -787,10 +790,10 @@ def _render_game_page(
         <div class="prose-card">
           <h2>GTA 6 PC &amp; GTAVI / GTA6 Emulator — Post-Launch Reality Check</h2>
           <p>
-            <strong>Short answer: No working PS5 emulator can run GTA VI today.</strong> Grand Theft Auto VI (GTA6) officially released on PlayStation 5 and Xbox Series X|S on
+            <strong>Short answer: Experimental GTA VI gameplay has been reported, but it is not confirmed playable.</strong> Grand Theft Auto VI (GTA6) officially released on PlayStation 5 and Xbox Series X|S on
             <strong>{esc(game.get("releaseDate", "2026-11-19"))}</strong>, and Rockstar Games has <strong>not yet announced an official GTA 6 PC or GTA6 PC release date</strong>.
             While <a href="../../emulators/kytyps5/">KytyPS5</a> has reached verified <a href="../../games/gta-v/">In-Game gameplay on PS5 <em>GTA V</em></a> (with cutscene crashes),
-            running a brand-new open-world PS5 release like GTA VI via a <em>GTAVI emulator</em> or <em>GTA6 emulator</em> on PC is not currently possible.
+            a <a href="https://github.com/MastaG/KytyPS5-Native/issues/11">December 6 test on the AMD BC-250-specific KytyPS5-Native fork</a> reached free roam with stalls. <a href="https://github.com/sharpemu/sharpemu/issues/1256#issuecomment-7922774754">An unreviewed SharpEmu report</a> reached gameplay at 0.5–1.5 FPS. Neither demonstrates stable playability or a native PC port.
           </p>
           <h3>GTA VI vs. GTA IV vs. GTA V (Disambiguation)</h3>
           <p>
@@ -803,11 +806,11 @@ def _render_game_page(
         gta_faq_items = [
             (
                 "Can any GTAVI emulator or GTA6 emulator run GTA 6 on PC?",
-                "No. Grand Theft Auto VI officially released on PlayStation 5 and Xbox Series X|S on 2026-11-19 with no official GTA 6 PC port announced yet, and no open-source PS5 emulator (KytyPS5, SharpEmu, AnyPS5, or Prosperity) can run GTA VI today.",
+                "Not reliably. GTA VI is console-first with no announced native PC port. Experimental KytyPS5-Native BC-250 and SharpEmu reports have reached in-game with major limitations; no verified stable playability.",
             ),
             (
                 "What is the difference between GTA IV, GTA V, and GTA VI for PS5 emulators?",
-                "GTA IV (Grand Theft Auto IV, 2008) is a PS3/Xbox 360/PC game and is not a PS5 title. GTA V has a native PS5 release reaching verified In-Game status on KytyPS5, while GTA VI (GTA6) is Rockstar's console-first PS5/Xbox Series title (released 2026-11-19) tracked on PS5 EmuTrack.",
+                "GTA IV (Grand Theft Auto IV, 2008) is a PS3/Xbox 360/PC game and is not a PS5 title. GTA V has a native PS5 release reaching In-Game on KytyPS5 and a maintainer-approved Playable report on SharpEmu, while GTA VI (GTA6) is Rockstar's console-first PS5/Xbox Series title (released 2026-11-19) tracked on PS5 EmuTrack.",
             ),
             (
                 "How do I avoid fake GTA6 PC emulator malware downloads?",
