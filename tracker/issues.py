@@ -245,6 +245,8 @@ def evaluate_report(
     reporter: str = "",
 ) -> Report:
     c = Checks()
+    if any(r.get("source") == issue_url for r in reg.reports):
+        c.fail("This issue already has a published compatibility report")
     title = clean_text(fields.get("Game", ""), 100)
     title_id = clean_text(fields.get("Title ID / serial (optional)", ""), 24)
     game_version = clean_text(fields.get("Game version (optional)", ""), 32)

@@ -29,6 +29,8 @@ jobs:
           python-version: "3.12"
       - name: Validate registry
         run: python -m tracker validate
+      - name: Run unit tests before publishing
+        run: python -m unittest discover -s tests -v
       - name: Build site/data.json from GitHub API
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

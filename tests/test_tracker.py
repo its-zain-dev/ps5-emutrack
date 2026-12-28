@@ -3,6 +3,7 @@ import re
 import struct
 import tempfile
 import unittest
+from unittest.mock import patch
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
@@ -125,7 +126,36 @@ class IssueParsingTests(unittest.TestCase):
         self.assertEqual(rep.report["status"], "boots")
 
 
+    def test_evaluate_report_rejects_same_issue_twice(self) -> None:
+        url = "https://github.com/its-zain-dev/ps5-emutrack/issues/99999"
+        fields = {"Game": "Astro Bot", "Emulator": "KytyPS5", "Status": "Boots", "Evidence": "https://example.com/test"}
+        report = issues.evaluate_report(fields, self.reg, url)
+        self.assertEqual(report.checks.errors, [])
+        self.reg.reports.append(report.report)
+        duplicate = issues.evaluate_report(fields, self.reg, url)
+        self.assertTrue(any("already has a published" in e for e in duplicate.checks.errors))
+
+
 class BuildAndReadmeTests(unittest.TestCase):
+    def test_failed_live_refresh_preserves_existing_file(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "data.json"
+            original = '{"schemaVersion":2,"emulators":[{"id":"previous"}]}'
+            output.write_text(original, encoding="utf-8")
+            for counts in ({"ok": 0, "stale": 68, "missing": 0}, {"ok": 0, "stale": 0, "missing": 68}):
+                with self.subTest(counts=counts), patch.object(build, "build", return_value={"fetch": counts, "emulators": []}):
+                    result = build.main(["--output", str(output), "--previous", str(output), "--no-html"])
+                    self.assertEqual(result, 1)
+                    self.assertEqual(output.read_text(encoding="utf-8"), original)
+
+    def test_partial_refresh_still_publishes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "data.json"
+            payload = {"fetch": {"ok": 1, "stale": 2, "missing": 1}, "emulators": [{"id": "example"}]}
+            with patch.object(build, "build", return_value=payload):
+                self.assertEqual(build.main(["--output", str(output), "--previous", "", "--no-html"]), 0)
+            self.assertEqual(json.loads(output.read_text(encoding="utf-8")), payload)
+
     def test_pick_release_skips_drafts_and_picks_newest(self) -> None:
         releases = [
             {"tag_name": "v1.0", "draft": True, "published_at": "2026-11-16T00:00:00Z"},
@@ -204,6 +234,14 @@ class SeoTests(unittest.TestCase):
             "games": reg.games,
             "reports": reg.reports,
         }
+
+    def test_home_stats_report_individual_failed_fetches(self) -> None:
+        from datetime import datetime, timezone
+        payload = self._sample_payload()
+        payload["fetch"] = {"ok": 65, "stale": 2, "missing": 1}
+        html = seo._render_home_stats(payload, datetime.now(timezone.utc))
+        self.assertIn("Last data check", html)
+        self.assertIn("2 cached, 1 unavailable", html)
 
     def test_seo_generate_builds_subpages_and_sitemap(self) -> None:
         reg = registry.load()

@@ -25,8 +25,8 @@ GUIDES: list[dict[str, Any]] = [
                 "<strong>November 19, 2026</strong>—with no official PC release announced—cybersecurity researchers (including NordVPN, "
                 "Bitdefender, Huntress, and Cynet) have documented a massive wave of malware campaigns targeting gamers searching for "
                 "a <strong>PS5 emulator</strong> or <strong>GTA 6 PC</strong> build.</p>"
-                "<p><strong>Critical rule:</strong> No legitimate PS5 emulator can run GTA VI today. Any download promising a "
-                "<em>playable GTA 6 PC port</em>, <em>GTA6-tuned KytyPS5 build</em>, or <em>early-access emulator installer</em> is malicious.</p>",
+                "<p><strong>Critical rule:</strong> Experimental GTA VI gameplay reports do not establish stable playability. Treat downloads promising a "
+                "<em>playable GTA 6 PC port</em>, <em>GTA6-tuned KytyPS5 build</em>, or <em>early-access emulator installer</em> as suspicious until independently verified.</p>",
             ),
             (
                 "Known malicious tactics & fake GitHub repository patterns",
@@ -121,12 +121,12 @@ GUIDES: list[dict[str, Any]] = [
             "Can a GTAVI or GTA6 emulator run GTA 6 PC after its Nov 19, 2026 console launch? "
             "Live PS5 emulator status, malware alerts & GTA IV vs. GTA VI guide."
         ),
-        "updated": GUIDE_DATE,
+        "updated": "2026-12-28",
         "priority": "0.9",
         "sections": [
             (
                 "Can a GTAVI emulator or GTA6 emulator play GTA 6 on PC?",
-                "<p><strong>No working PS5 emulator can run Grand Theft Auto VI today.</strong> Rockstar Games officially released "
+                "<p><strong>Experimental GTA VI gameplay has been reported, but stable playability is not verified.</strong> Rockstar Games officially released "
                 "<strong>GTA VI (GTA6)</strong> on PlayStation 5 and Xbox Series X|S on <strong>November 19, 2026</strong>, and has "
                 "<strong>not yet announced an official GTA 6 PC or GTA6 PC release date</strong>.</p>"
                 "<p>Following launch, cybercriminals flooded search results, YouTube, TikTok, and GitHub with fake <em>GTAVI emulator</em>, "
@@ -138,11 +138,11 @@ GUIDES: list[dict[str, Any]] = [
             ),
             (
                 "What open-source PS5 emulators actually achieve right now",
-                "<p>PS5 EmuTrack monitors 68 open-source PlayStation 5 and PS4 projects hourly. As of late November 2026, "
+                "<p>PS5 EmuTrack monitors 75+ open-source PlayStation 5 and PS4 projects. "
                 "<a href=\"../../emulators/kytyps5/\">KytyPS5</a> has achieved verified <strong>In-Game</strong> progress on select PS5 titles—including "
                 "<a href=\"../../games/gta-v/\"><em>Grand Theft Auto V</em> (PS5)</a> and <a href=\"../../games/ghost-of-yotei/\"><em>Ghost of Yōtei</em></a>—alongside "
                 "verified boots on <em>Marvel's Wolverine</em>, <em>Resident Evil Requiem</em>, <em>Astro Bot</em>, and <em>Demon's Souls</em>. "
-                "Even with RAGE-engine progress in GTA V, running a brand-new, massively complex PS5 release like GTA VI stably via emulation remains years away. "
+                "A December report on the AMD BC-250-specific KytyPS5-Native fork describes GTA VI free roam with random stalls. SharpEmu also has an unreviewed in-game report at 0.5–1.5 FPS. Neither establishes stable playability. See the linked evidence in our GTA VI tracker. "
                 "See our <a href=\"../../guides/ps5-emulator-requirements/\">system requirements guide</a> and <a href=\"../../#compatibility\">verified compatibility matrix</a>.</p>",
             ),
             (
@@ -150,7 +150,7 @@ GUIDES: list[dict[str, Any]] = [
                 "<p>Searchers looking for <strong>GTA VI</strong> news frequently run into Roman-numeral confusion with <strong>GTA IV</strong> (4) or older PS5 ports:</p>"
                 "<ul>"
                 "<li><strong>GTA IV (Grand Theft Auto IV, 2008):</strong> A PS3, Xbox 360, and PC release—<strong>not</strong> a PS5 title. GTA IV has an official PC edition and is outside the scope of PS5 emulators tracked here.</li>"
-                "<li><strong>GTA V (Grand Theft Auto V):</strong> Released across PS3, PS4, PC, and PS5. As of November 2026, <a href=\"../../emulators/kytyps5/\">KytyPS5</a> reaches verified <a href=\"../../games/gta-v/\">In-Game gameplay on PS5 GTA V</a> (with cutscene crashes and graphical bugs), providing an important RAGE-engine benchmark.</li>"
+                "<li><strong>GTA V (Grand Theft Auto V):</strong> Released across PS3, PS4, PC, and PS5. <a href=\"../../emulators/kytyps5/\">KytyPS5</a> reaches source-backed <a href=\"../../games/gta-v/\">In-Game gameplay on PS5 GTA V</a> (with cutscene crashes and graphical bugs). SharpEmu has a <a href=\"https://github.com/sharpemu/sharpemu-site/pull/403\">maintainer-approved Playable report</a> at 45–60 FPS; not a guarantee on all hardware.</li>"
                 "<li><strong>GTA VI (Grand Theft Auto VI / GTA6):</strong> Officially released on PS5 and Xbox Series X|S on November 19, 2026, with no PC version announced yet. Follow verified progress via our <a href=\"../../games/gta-vi/\">GTA VI tracker</a> and verify downloads with our <a href=\"../../guides/real-vs-fake-ps5-emulators/\">anti-scam guide</a>.</li>"
                 "</ul>",
             ),
