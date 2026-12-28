@@ -516,8 +516,8 @@ def _page_shell(
           <span>PS5 <b>EmuTrack</b></span>
         </a>
         <nav class="nav" aria-label="Primary">
-          <a href="{rel}#emulators">Emulators</a>
-          <a href="{rel}#compatibility">Compatibility</a>
+          <a href="{rel}emulators/">Emulators</a>
+          <a href="{rel}compatibility/">Compatibility</a>
           <a href="{rel}guides/">Guides</a>
           <a href="{rel}guides/real-vs-fake-ps5-emulators/">Safety Guide</a>
           <a href="{rel}#contribute">Contribute</a>
@@ -538,6 +538,9 @@ def _page_shell(
         <p><strong>PS5 EmuTrack</strong> · Independent open-source tracker. No games, firmware, or keys hosted.</p>
         <p class="footer-links">
           <a href="{rel}">Home</a>
+          <a href="{rel}emulators/">Emulator directory</a>
+          <a href="{rel}compatibility/">Game compatibility</a>
+          <a href="{rel}releases/">Latest releases</a>
           <a href="{rel}guides/">Guides</a>
           <a href="{rel}games/gta-vi/">GTA VI Watch</a>
           <a href="{rel}guides/real-vs-fake-ps5-emulators/">Verification Guide</a>
@@ -1320,6 +1323,75 @@ def _render_guides_index_page(generated_at: str) -> str:
     )
 
 
+def _render_discovery_hubs(payload: dict[str, Any], emu_page_ids: set[str]) -> dict[str, str]:
+    """Useful, crawlable directories for distinct search intents; not keyword doorway pages."""
+    emulators = payload["emulators"]
+    games = payload["games"]
+    reports = payload["reports"]
+    by_id = {e["id"]: e for e in emulators}
+    generated_at = payload["generatedAt"]
+
+    def emu_link(e: dict[str, Any]) -> str:
+        href = f"../emulators/{e['id']}/" if e["id"] in emu_page_ids else f"https://github.com/{e['repo']}"
+        return f'<a href="{esc(href)}">{esc(e["name"])}</a>'
+
+    def shell(path: str, title: str, description: str, heading: str, intro: str, content: str) -> str:
+        canonical = f"{BASE_URL}/{path}/"
+        ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": heading,
+              "url": canonical, "description": description, "isPartOf": {"@type": "WebSite", "name": "PS5 EmuTrack", "url": f"{BASE_URL}/"}}
+        body = f'<p class="muted small"><a href="../">Home</a> / {esc(heading)}</p><h1>{esc(heading)}</h1><p class="lead">{esc(intro)}</p>{content}'
+        return _page_shell(title=title, description=description, canonical=canonical, ld_blocks=[ld], body_html=body,
+                           generated_at=generated_at, depth=1, og_type="website")
+
+    directory_sections = []
+    for key, label in registry.CATEGORIES.items():
+        rows = []
+        for e in sorted((e for e in emulators if e["category"] == key), key=lambda e: e["name"].lower()):
+            release = e.get("release") or {}
+            tag = esc(release.get("tag") or "No release tracked")
+            state = "Unavailable" if e.get("unavailable") else "Cached metadata" if e.get("stale") else "Live metadata"
+            platforms = ", ".join(e.get("platforms", [])) or "Not specified"
+            summary = e.get("summary") or "Community listing; compatibility not established."
+            rows.append(f'<tr><th scope="row">{emu_link(e)}</th><td>{esc(platforms)}</td><td>{tag}</td><td>{esc(state)}</td><td>{esc(summary)}</td></tr>')
+        if rows:
+            directory_sections.append(f'<section class="prose-card"><h2>{esc(label)} projects</h2><div class="table-wrap"><table><thead><tr><th>Project</th><th>Platform</th><th>Latest release</th><th>Data status</th><th>Scope</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div></section>')
+    directory = shell("emulators", "PS5 Emulator List: GitHub Projects & Ports | PS5 EmuTrack",
+                      "Compare open-source PS5 emulators for Windows, Linux, macOS and Android. Browse GitHub projects, forks, release tags and experimental ports.",
+                      "PS5 emulator list and GitHub projects", f"Browse {len(emulators)} tracked PS5 and related PS4 projects by category. Being listed does not prove that a project can run commercial PS5 games.",
+                      '<div class="prose-card"><h2>Choosing a real PS5 emulator</h2><p>Start with a project’s own GitHub releases and check its <a href="../compatibility/">game compatibility reports</a>. Compare <a href="../guides/best-ps5-emulators-compared/">PS5 emulators</a> and check <a href="../guides/real-vs-fake-ps5-emulators/">download safety</a> before running binaries. See <a href="../guides/ps5-emulator-android/">Android and iOS research ports</a>.</p></div>' + "".join(directory_sections))
+
+    game_rows = []
+    for g in sorted(games, key=lambda g: g["title"].lower()):
+        related = [r for r in reports if r["game"] == g["id"]]
+        verified = [r for r in related if r.get("verified")]
+        best = pick_best_report(verified)
+        status = registry.STATUS_LABELS[best["status"]] if best else "No source-backed result"
+        project = emu_link(by_id[best["emulator"]]) if best else "—"
+        date = fmt_date(best["date"]) if best else "—"
+        game_rows.append(f'<tr><th scope="row"><a href="../games/{esc(g["id"])}/">{esc(g["title"])}</a></th><td>{esc(status)}</td><td>{project}</td><td>{esc(date)}</td><td>{len(verified)} / {len(related)}</td></tr>')
+    compatibility = shell("compatibility", "PS5 Emulator Game Compatibility List & Test Results | EmuTrack",
+                          "Check which PS5 games boot, reach menus or gameplay, or are reported playable. Compare dated emulator compatibility reports and evidence.",
+                          "PS5 emulator game compatibility list", f"Explore {len(games)} games and {len(reports)} dated test reports. Each game page lists source links, emulator builds and hardware where available.",
+                          '<div class="prose-card"><h2>What compatibility status means</h2><p>This table reports the best source-backed result for each title, not a promise that a current build runs it on your PC. A source-backed result is not an independent reproduction. Nothing, Boots, Menus, In-Game and Playable are different levels. <a href="../games/gta-vi/">GTA VI</a> gameplay is experimental; <a href="../games/gta-v/">GTA V</a> has a maintainer-approved Playable report on SharpEmu.</p></div><section class="prose-card"><h2>Game compatibility results</h2><div class="table-wrap"><table><thead><tr><th>Game</th><th>Best source-backed status</th><th>Emulator</th><th>Report date</th><th>Source-backed / total</th></tr></thead><tbody>' + "".join(game_rows) + '</tbody></table></div></section>')
+
+    released = sorted((e for e in emulators if (e.get("release") or {}).get("publishedAt")), key=lambda e: e["release"]["publishedAt"], reverse=True)
+    release_rows = []
+    for e in released:
+        rel = e["release"]
+        url = str(rel.get("url") or "")
+        release_text = esc(rel.get("tag") or rel.get("name") or "Release")
+        link = f'<a href="{esc(url)}" target="_blank" rel="noopener noreferrer">{release_text}</a>' if url.startswith("https://github.com/") else release_text
+        release_type = "Pre-release" if rel.get("prerelease") else "Release"
+        if e.get("stale"):
+            release_type += " · Cached"
+        release_rows.append(f'<tr><th scope="row">{emu_link(e)}</th><td>{link}</td><td>{esc(fmt_date(rel["publishedAt"]))}</td><td>{esc(release_type)}</td></tr>')
+    releases = shell("releases", "Latest PS5 Emulator Releases & GitHub Updates | EmuTrack",
+                     "Follow the newest PS5 emulator releases and pre-releases by date. Compare KytyPS5, SharpEmu, AnyPS5 and more direct GitHub release links.",
+                     "Latest PS5 emulator releases and GitHub updates", "Follow the newest published release for each tracked project, sorted by date. Links go to GitHub; there are no rehosted binaries, BIOS or game files here.",
+                     '<div class="prose-card"><h2>Before downloading a PS5 emulator</h2><p>New versions do not necessarily improve game compatibility. Review <a href="../compatibility/">test reports</a> and <a href="../guides/real-vs-fake-ps5-emulators/">verify the original repository</a>. Projects without a published release are in the <a href="../emulators/">full directory</a>.</p></div><section class="prose-card"><h2>Latest release by project</h2><div class="table-wrap"><table><thead><tr><th>Project</th><th>GitHub release</th><th>Published</th><th>Type</th></tr></thead><tbody>' + "".join(release_rows) + '</tbody></table></div></section>')
+    return {"emulators": directory, "compatibility": compatibility, "releases": releases}
+
+
 def _render_404_page(generated_at: str) -> str:
     prefix = f"{BASE_PATH}/"
     body = f"""
@@ -1499,6 +1571,16 @@ def generate(
         gd_dir.mkdir(parents=True, exist_ok=True)
         (gd_dir / "index.html").write_text(_render_guide_page(guide, generated_at), encoding="utf-8")
         url_entries.append((f"{BASE_URL}/guides/{guide['id']}/", guide["updated"], "weekly", guide["priority"]))
+
+    for hub, content in _render_discovery_hubs(payload, emu_page_ids).items():
+        hub_dir = target / hub
+        hub_dir.mkdir(parents=True, exist_ok=True)
+        (hub_dir / "index.html").write_text(content, encoding="utf-8")
+        if hub == "compatibility":
+            lastmod = max([str(r["date"])[:10] for r in payload["reports"]] + ["2026-12-28"])
+        else:
+            lastmod = max([_emu_lastmod(e, []) for e in payload["emulators"]] + ["2026-12-28"])
+        url_entries.append((f"{BASE_URL}/{hub}/", lastmod, "daily", "0.9"))
 
     home_lastmod = max([lm for _, lm, _, _ in url_entries] or ["2026-11-16"])
     sitemap_urls = [(f"{BASE_URL}/", home_lastmod, "hourly", "1.0")] + url_entries
