@@ -475,7 +475,7 @@ def _page_shell(
     )
     canonical_tag = f'\n    <link rel="canonical" href="{esc(canonical)}" />' if include_canonical else ""
     og_url_tag = f'\n    <meta property="og:url" content="{esc(canonical)}" />' if include_og_url else ""
-    og_alt = "PS5 EmuTrack open-source PS5 emulator tracker and compatibility matrix"
+    og_alt = "PS5 EmuTrack controller radar logo and open-source emulator tracker"
     return f"""<!doctype html>
 <html lang="en">
   <head>
@@ -497,8 +497,8 @@ def _page_shell(
     <meta property="og:title" content="{esc(title)}" />
     <meta property="og:description" content="{esc(description)}" />{og_url_tag}
     <meta property="og:image" content="{BASE_URL}/og-image.png" />
-    <meta property="og:image:width" content="1440" />
-    <meta property="og:image:height" content="900" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="{og_alt}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="{esc(title)}" />
@@ -506,6 +506,7 @@ def _page_shell(
     <meta name="twitter:image" content="{BASE_URL}/og-image.png" />
     <meta name="twitter:image:alt" content="{og_alt}" />
     <link rel="stylesheet" href="{rel}assets/styles.css" />
+    <script type="module" src="{rel}assets/js/header-search.js"></script>
     {ld_scripts}
   </head>
   <body class="static-page">
@@ -523,15 +524,20 @@ def _page_shell(
           <a href="{rel}guides/real-vs-fake-ps5-emulators/">Safety Guide</a>
           <a href="{rel}#contribute">Contribute</a>
         </nav>
-        <form class="static-search" action="{rel}" method="get" role="search">
-          <label class="sr-only" for="header-site-search">Search emulators and games</label>
-          <input id="header-site-search" name="search" type="search" placeholder="Search emulators, games…" required />
-          <button class="btn btn-ghost btn-sm" type="submit" aria-label="Search">Search</button>
-        </form>
         <div class="header-actions">
           <a class="btn btn-ghost btn-sm ai-nav-link" href="{rel}assistant/" aria-label="Ask EmuTrack AI">AI</a>
           <a class="btn btn-ghost btn-sm static-home-link" href="{rel}">Interactive Hub</a>
           <a class="btn btn-primary btn-sm" href="{REPO_URL}" target="_blank" rel="noopener">GitHub</a>
+        </div>
+        <div class="header-search-slot" data-header-search>
+          <form class="header-search" action="{rel}" method="get" role="search">
+            <button class="header-search-toggle" type="button" aria-controls="header-site-search" aria-expanded="false" aria-label="Open search" title="Search"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></button>
+            <label class="sr-only" for="header-site-search">Search emulators and games</label>
+            <input id="header-site-search" name="search" type="search" placeholder="Search emulators, games…" autocomplete="off" required tabindex="-1" />
+            <button class="header-search-go" type="submit" aria-label="Submit search" tabindex="-1"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13m-5-5 5 5-5 5"/></svg></button>
+            <button class="header-search-close" type="button" aria-label="Close search" tabindex="-1"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+          </form>
+          <noscript><a class="header-search-nojs" href="{rel}emulators/" aria-label="Browse emulator directory"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></a></noscript>
         </div>
       </div>
     </header>

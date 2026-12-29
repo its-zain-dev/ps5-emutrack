@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+<title id="title">PS5 EmuTrack</title><desc id="desc">Open-source emulator and game compatibility tracker with a controller radar emblem.</desc>
+<defs>
+<linearGradient id="back" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#060910"/><stop offset="1" stop-color="#0b1424"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#153569" stop-opacity=".46"/><stop offset="1" stop-color="#153569" stop-opacity="0"/></radialGradient>
+<linearGradient id="track"><stop stop-color="#397dc2"/><stop offset="1" stop-color="#66d6c1"/></linearGradient>
+<pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" stroke="#58749f" stroke-opacity=".09" fill="none"/></pattern>
+</defs><rect width="1200" height="630" fill="url(#back)"/><rect width="1200" height="630" fill="url(#grid)"/>
+<ellipse cx="956" cy="315" rx="320" ry="330" fill="url(#halo)"/>
+<g fill="none" stroke="#3260a7" stroke-width="1.5" opacity=".28"><circle cx="940" cy="315" r="236"/><circle cx="940" cy="315" r="182"/><circle cx="940" cy="315" r="130"/><path d="M704 315H1176 M940 79V551" stroke-dasharray="6 9"/></g>
+<path d="M817 117a234 234 0 0 1 268 13M1087 501a234 234 0 0 1-287 7" fill="none" stroke="url(#track)" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+<circle cx="1085" cy="130" r="5" fill="#66d6c1"/><circle cx="800" cy="508" r="5" fill="#397dc2"/>
+<g transform="translate(0 0)"><svg x="809" y="184" width="262" height="262" viewBox="0 0 96 96">
+  <defs><linearGradient id="tile" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#123366"/><stop offset="1" stop-color="#091b3d"/></linearGradient></defs>
+  <rect x="2" y="2" width="92" height="92" rx="24" fill="url(#tile)" stroke="#315179" stroke-width="1.8"/>
+  <path d="M21 28a34 34 0 0 1 52 0M21 68a34 34 0 0 0 52 0" fill="none" stroke="#5594da" stroke-opacity=".65" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M29 31h38c10 0 16 8 18 18l3 14c1.8 8.5-6.2 13-12 7l-10-10H30L20 70c-6 6-14 1-12-7l3-14c2-10 8-18 18-18Z" fill="#eef5ff"/>
+  <path d="M31 39v14m-7-7h14" stroke="#153970" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="62" cy="43" r="3.7" fill="#153970"/><circle cx="71" cy="50" r="3.7" fill="#153970"/>
+  <circle cx="75" cy="23" r="5" fill="#66d6c1" stroke="#123366" stroke-width="2"/>
+</svg></g>
+<g font-family="Inter, 'DejaVu Sans',sans-serif">
+<text x="72" y="86" fill="#84b6ea" font-size="18" font-weight="650" letter-spacing="3">OPEN-SOURCE EMULATION TRACKER</text>
+<text x="68" y="240" fill="#f5f8ff" font-size="78" font-weight="750" letter-spacing="-3">PS5</text>
+<text x="68" y="332" fill="#74a9e9" font-size="84" font-weight="750" letter-spacing="-4">EmuTrack</text>
+<text x="73" y="401" fill="#c4d0e4" font-size="26" font-weight="450">Emulator releases. Game compatibility.</text>
+<text x="73" y="443" fill="#c4d0e4" font-size="26" font-weight="450">Evidence, not hype.</text>
+<rect x="72" y="490" width="202" height="39" rx="19.5" fill="#101e35" stroke="#315179"/><circle cx="92" cy="510" r="4" fill="#66d6c1"/>
+<text x="107" y="516" fill="#e0efff" font-size="15" font-weight="600">Community tracker</text>
+<rect x="286" y="490" width="142" height="39" rx="19.5" fill="#101e35" stroke="#315179"/>
+<text x="306" y="516" fill="#e0efff" font-size="15" font-weight="600">Live releases</text>
+<line x1="72" y1="572" x2="1128" y2="572" stroke="#7f99bf" stroke-opacity=".2"/>
+<text x="72" y="603" fill="#9aacc6" font-size="15" letter-spacing=".4">INDEPENDENT • GITHUB-POWERED • PUBLIC EVIDENCE</text>
+<text x="1128" y="603" text-anchor="end" fill="#9aacc6" font-size="15">PS5 / PS4</text></g>
+</svg>
