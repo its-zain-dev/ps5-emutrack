@@ -284,7 +284,7 @@ class SeoTests(unittest.TestCase):
         self.assertNotIn('property="og:url"', html_404)
         self.assertIn('property="og:type" content="website"', html_404)
         rel_hrefs = re.findall(r'href="(?!https?://|/ps5-emutrack/)([^"]*)"', html_404)
-        self.assertEqual(rel_hrefs, [])
+        self.assertEqual([href for href in rel_hrefs if href != "#main"], [])
         rel_srcs = re.findall(r'src="(?!https?://|/ps5-emutrack/)([^"]*)"', html_404)
         self.assertEqual(rel_srcs, [])
 
@@ -402,12 +402,32 @@ class SeoTests(unittest.TestCase):
                 self.assertIn(heading, text)
                 self.assertIn(f"<loc>{seo.BASE_URL}/{slug}/</loc>", sitemap)
                 self.assertIn(f'href="./{slug}/"', home)
+                self.assertIn('data-hub-card', text)
+                self.assertNotIn('<table>', text)
+                self.assertIn('name="search"', text)
+                self.assertIn('data-hub-filter', text)
+
             directory = (site / "emulators" / "index.html").read_text(encoding="utf-8")
             self.assertIn("ZenithPS5", directory)
             self.assertIn("KytyPS5-Native", directory)
             compatibility = (site / "compatibility" / "index.html").read_text(encoding="utf-8")
             self.assertIn("Grand Theft Auto VI", compatibility)
             self.assertIn("source-backed result", compatibility)
+
+    def test_shared_pages_have_header_search_and_card_details(self) -> None:
+        payload = self._sample_payload()
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            seo.generate(payload, site, previous_sitemap_url=None)
+            pages = list(site.rglob("*.html"))
+            self.assertGreater(len(pages), 30)
+            for page in pages:
+                text = page.read_text(encoding="utf-8")
+                self.assertIn('name="search"', text, str(page))
+            for path in (site / "games" / "gta-vi" / "index.html", site / "emulators" / "kytyps5" / "index.html"):
+                text = path.read_text(encoding="utf-8")
+                self.assertIn('class="hub-card"', text)
+                self.assertNotIn('<table class="compat">', text)
 
     def test_heading_hierarchy_has_no_skips(self) -> None:
         class HeadingParser(HTMLParser):
