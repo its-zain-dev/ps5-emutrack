@@ -529,6 +529,7 @@ def _page_shell(
           <button class="btn btn-ghost btn-sm" type="submit" aria-label="Search">Search</button>
         </form>
         <div class="header-actions">
+          <a class="btn btn-ghost btn-sm ai-nav-link" href="{rel}assistant/" aria-label="Ask EmuTrack AI">AI</a>
           <a class="btn btn-ghost btn-sm static-home-link" href="{rel}">Interactive Hub</a>
           <a class="btn btn-primary btn-sm" href="{REPO_URL}" target="_blank" rel="noopener">GitHub</a>
         </div>
@@ -547,6 +548,7 @@ def _page_shell(
           <a href="{rel}emulators/">Emulator directory</a>
           <a href="{rel}compatibility/">Game compatibility</a>
           <a href="{rel}releases/">Latest releases</a>
+          <a href="{rel}assistant/">AI assistant</a>
           <a href="{rel}guides/">Guides</a>
           <a href="{rel}games/gta-vi/">GTA VI Watch</a>
           <a href="{rel}guides/real-vs-fake-ps5-emulators/">Verification Guide</a>
@@ -1403,6 +1405,33 @@ def _render_discovery_hubs(payload: dict[str, Any], emu_page_ids: set[str]) -> d
     return {"emulators": directory, "compatibility": compatibility, "releases": releases}
 
 
+def _render_assistant_page(generated_at: str) -> str:
+    canonical = f"{BASE_URL}/assistant/"
+    body = """
+      <div class="ai-page">
+        <div class="ai-hero"><p class="eyebrow">PS5 EmuTrack / Research assistant</p>
+          <h1>Ask EmuTrack AI</h1><p class="lead">Ask about PS5 emulators, game compatibility, platforms and recent releases. A cloud language model looks up relevant tracker records and generates an answer with evidence links.</p>
+          <div class="badges"><span class="badge">No account or API key</span><span class="badge">Cloud AI · Experimental</span></div>
+        </div>
+        <div class="ai-panel">
+          <div class="ai-toolbar"><h2>Research chat</h2><button id="ai-clear" type="button" class="btn btn-ghost btn-sm">Clear chat</button></div>
+          <div class="ai-prompts" aria-label="Example questions"><button class="quick-chip" type="button" data-ai-prompt="Is GTA VI playable now?">Can GTA VI run?</button><button class="quick-chip" type="button" data-ai-prompt="Which emulator runs GTA V best?">GTA V compatibility</button><button class="quick-chip" type="button" data-ai-prompt="Which PS5 emulators support Android?">Android emulators</button><button class="quick-chip" type="button" data-ai-prompt="What are the newest PS5 emulator releases?">Latest releases</button></div>
+          <div id="ai-log" class="ai-log" role="log" aria-label="AI conversation" aria-live="polite"></div>
+          <form id="ai-form" class="ai-form">
+            <label for="ai-question">Your question</label>
+            <textarea id="ai-question" dir="auto" rows="3" maxlength="600" placeholder="Ask in English or Arabic…" required></textarea>
+            <label class="ai-consent"><input type="checkbox" id="ai-consent" required><span>I understand that my question and relevant public tracker facts are sent to <a href="https://aihorde.net/" target="_blank" rel="noopener noreferrer">AI Horde</a>, a volunteer cloud network. Do not enter private information. Anonymous requests may be delayed or unavailable.</span></label>
+            <div class="ai-actions"><button class="btn btn-primary" id="ai-send" type="submit" disabled>Ask AI</button><button class="btn btn-ghost" type="button" id="ai-cancel" hidden>Stop waiting</button></div>
+          </form><p class="muted small ai-status" id="ai-status" role="status">Loading assistant…</p>
+          <noscript><p>JavaScript is required for the cloud assistant. The <a href="../compatibility/">compatibility list</a>, <a href="../emulators/">emulator directory</a>, and <a href="../releases/">release tracker</a> work without it.</p></noscript>
+        </div>
+        <aside class="hub-help"><h2>How it works</h2><p>Each question searches the public snapshot on this site before sending a small set of relevant facts to an online model. AI output is not independently verified. No API credentials, private accounts or personal data are requested. The site does not store your chat. Read the <a href="https://aihorde.net/terms/" target="_blank" rel="noopener noreferrer">AI Horde service terms</a>.</p></aside>
+        <p class="ai-back"><a href="../emulators/">Emulator directory</a> · <a href="../compatibility/">Game compatibility</a> · <a href="../releases/">Latest releases</a></p>
+      </div><script type="module" src="../assets/js/assistant.js"></script>
+    """
+    return _page_shell(title="PS5 Emulator AI Research Assistant | PS5 EmuTrack",description="Ask a cloud AI about PS5 emulator compatibility and releases, with evidence from the public PS5 EmuTrack registry.",canonical=canonical,ld_blocks=[{"@context":"https://schema.org","@type":"WebPage","name":"Ask EmuTrack AI","url":canonical}],body_html=body,generated_at=generated_at,depth=1,og_type="website")
+
+
 def _render_404_page(generated_at: str) -> str:
     prefix = f"{BASE_PATH}/"
     body = f"""
@@ -1592,6 +1621,11 @@ def generate(
         else:
             lastmod = max([_emu_lastmod(e, []) for e in payload["emulators"]] + ["2026-12-28"])
         url_entries.append((f"{BASE_URL}/{hub}/", lastmod, "daily", "0.9"))
+
+    assistant_dir = target / "assistant"
+    assistant_dir.mkdir(parents=True, exist_ok=True)
+    (assistant_dir / "index.html").write_text(_render_assistant_page(generated_at), encoding="utf-8")
+    url_entries.append((f"{BASE_URL}/assistant/", "2026-12-29", "weekly", "0.8"))
 
     home_lastmod = max([lm for _, lm, _, _ in url_entries] or ["2026-11-16"])
     sitemap_urls = [(f"{BASE_URL}/", home_lastmod, "hourly", "1.0")] + url_entries
