@@ -429,6 +429,14 @@ class SeoTests(unittest.TestCase):
                 self.assertIn('class="hub-card"', text)
                 self.assertNotIn('<table class="compat">', text)
 
+    def test_ai_assistant_page_has_consent_and_public_navigation(self) -> None:
+        page = seo._render_assistant_page("2026-12-29T00:00:00Z")
+        self.assertIn('id="ai-consent" required', page)
+        self.assertIn('AI Horde', page)
+        self.assertIn('assets/js/assistant.js', page)
+        self.assertIn('name="search"', page)
+        self.assertIn('rel="canonical" href="https://its-zain-dev.github.io/ps5-emutrack/assistant/"', page)
+
     def test_heading_hierarchy_has_no_skips(self) -> None:
         class HeadingParser(HTMLParser):
             def __init__(self) -> None:
