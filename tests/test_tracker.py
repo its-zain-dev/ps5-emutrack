@@ -433,6 +433,7 @@ class SeoTests(unittest.TestCase):
         page = seo._render_assistant_page("2026-12-29T00:00:00Z")
         self.assertIn('id="ai-consent" required', page)
         self.assertIn('AI Horde', page)
+        self.assertIn('Kilo Gateway', page)
         self.assertIn('assets/js/assistant.js', page)
         self.assertIn('name="search"', page)
         self.assertIn('rel="canonical" href="https://its-zain-dev.github.io/ps5-emutrack/assistant/"', page)
