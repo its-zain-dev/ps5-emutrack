@@ -508,7 +508,8 @@ def _page_shell(
     <link rel="stylesheet" href="{rel}assets/styles.css" />
     {ld_scripts}
   </head>
-  <body>
+  <body class="static-page">
+    <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="container header-inner">
         <a href="{rel}" class="brand" aria-label="PS5 EmuTrack home">
@@ -522,13 +523,18 @@ def _page_shell(
           <a href="{rel}guides/real-vs-fake-ps5-emulators/">Safety Guide</a>
           <a href="{rel}#contribute">Contribute</a>
         </nav>
+        <form class="static-search" action="{rel}" method="get" role="search">
+          <label class="sr-only" for="header-site-search">Search emulators and games</label>
+          <input id="header-site-search" name="search" type="search" placeholder="Search emulators, games…" required />
+          <button class="btn btn-ghost btn-sm" type="submit" aria-label="Search">Search</button>
+        </form>
         <div class="header-actions">
-          <a class="btn btn-ghost btn-sm" href="{rel}">Interactive Hub</a>
+          <a class="btn btn-ghost btn-sm static-home-link" href="{rel}">Interactive Hub</a>
           <a class="btn btn-primary btn-sm" href="{REPO_URL}" target="_blank" rel="noopener">GitHub</a>
         </div>
       </div>
     </header>
-    <main class="section">
+    <main id="main" class="section">
       <div class="container">
         {body_html}
       </div>
@@ -658,7 +664,7 @@ def _render_report_page(
         ("Test Date", esc(report["date"])),
         ("Reporter", f'@{esc(report["reporter"])}' if report.get("reporter") else "Community tester"),
     ]
-    spec_rows = "".join(f"<tr><th>{esc(k)}</th><td>{v}</td></tr>" for k, v in specs)
+    spec_rows = "".join(f'<div class="hub-card spec-card"><dt>{esc(k)}</dt><dd>{v}</dd></div>' for k, v in specs)
 
     media_html = ""
     if report.get("screenshot"):
@@ -692,7 +698,7 @@ def _render_report_page(
 
       <section class="prose-card">
         <h2>Test Environment &amp; Evidence Metadata</h2>
-        <div class="table-wrap"><table class="compare-table"><tbody>{spec_rows}</tbody></table></div>
+        <dl class="hub-grid report-spec-grid">{spec_rows}</dl>
       </section>
       {media_html}
     """
@@ -849,7 +855,7 @@ def _render_game_page(
             ver_html = "—"
             note = "Awaiting tested dump &amp; verified report."
         rows_html.append(
-            f"<tr><td><strong>{emu_link}</strong></td><td>{st_html}</td><td>{ver_html}</td><td>{rel_str}</td><td>{note}</td></tr>"
+            f'<article class="hub-card"><h3>{emu_link}</h3><div>{st_html}</div><dl class="hub-meta"><div><dt>Verification</dt><dd>{ver_html}</dd></div><div><dt>Latest build</dt><dd>{rel_str}</dd></div></dl><p class="hub-summary">{note}</p></article>'
         )
 
     verified_list = [(i, r) for i, r in reports if r["verified"]]
@@ -913,12 +919,7 @@ def _render_game_page(
 
       <section style="margin-top:28px">
         <h2 style="margin-bottom:12px">Best Reported Status by Featured Emulator</h2>
-        <div class="table-wrap">
-          <table class="compat">
-            <thead><tr><th>Emulator</th><th>Status</th><th>Verification</th><th>Latest Build</th><th>Notes</th></tr></thead>
-            <tbody>{"".join(rows_html)}</tbody>
-          </table>
-        </div>
+        <div class="hub-grid">{"".join(rows_html)}</div>
       </section>
 
       {timeline_html}
@@ -1044,9 +1045,9 @@ def _render_emulator_page(
     if history:
         spark = _static_release_sparkline(history)
         h_rows = "".join(
-            f'<tr><td><a href="{esc(h.get("url") or emu["url"])}" target="_blank" rel="noopener"><code>{esc(h.get("tag"))}</code></a></td>'
-            f'<td>{"Pre-release" if h.get("prerelease") else "Release"}</td>'
-            f'<td>{esc(fmt_date(h.get("publishedAt")))}</td></tr>'
+            f'<article class="hub-card"><h3><a href="{esc(h.get("url") or emu["url"])}" target="_blank" rel="noopener">{esc(h.get("tag"))}</a></h3>'
+            f'<dl class="hub-meta"><div><dt>Type</dt><dd>{"Pre-release" if h.get("prerelease") else "Release"}</dd></div>'
+            f'<div><dt>Published</dt><dd>{esc(fmt_date(h.get("publishedAt")))}</dd></div></dl></article>'
             for h in history
         )
         history_section = f"""
@@ -1054,10 +1055,7 @@ def _render_emulator_page(
           <h2>Project Timeline &amp; Release History</h2>
           <p class="small muted">Repository created {esc(fmt_date(gh.get("createdAt")))} · Added to tracker {esc(emu.get("addedAt"))} · Last pushed {esc(fmt_date(gh.get("pushedAt")))}</p>
           {f'<div style="margin:8px 0">{spark}</div>' if spark else ""}
-          <div class="table-wrap"><table class="compat">
-            <thead><tr><th>Tag</th><th>Type</th><th>Published</th></tr></thead>
-            <tbody>{h_rows}</tbody>
-          </table></div>
+          <div class="hub-grid">{h_rows}</div>
         </section>"""
 
     shots = UPSTREAM_SCREENSHOTS.get(eid, [])
@@ -1084,18 +1082,14 @@ def _render_emulator_page(
                 else '<span class="unverified-tag">Unverified legacy</span>'
             )
             r_rows.append(
-                f'<tr><td><a href="../../games/{esc(g["id"])}/"><strong>{esc(g["title"])}</strong></a></td>'
-                f'<td><span class="{cls}">{esc(status_labels.get(r["status"], r["status"]))}</span></td>'
-                f"<td>{ver_cell}</td>"
-                f'<td>{esc(r.get("notes") or "—")}</td></tr>'
+                f'<article class="hub-card"><h3><a href="../../games/{esc(g["id"])}/">{esc(g["title"])}</a></h3>'
+                f'<div><span class="{cls}">{esc(status_labels.get(r["status"], r["status"]))}</span></div>'
+                f'<p class="hub-summary">{esc(r.get("notes") or "—")}</p><div class="hub-card-footer">{ver_cell}</div></article>'
             )
         reports_section = f"""
         <section style="margin-top:24px">
           <h2 style="margin-bottom:12px">Tracked Game Compatibility ({len(reports)})</h2>
-          <div class="table-wrap"><table class="compat">
-            <thead><tr><th>Game</th><th>Status</th><th>Evidence</th><th>Notes</th></tr></thead>
-            <tbody>{"".join(r_rows)}</tbody>
-          </table></div>
+          <div class="hub-grid">{"".join(r_rows)}</div>
         </section>"""
 
     siblings = " · ".join(
@@ -1324,10 +1318,8 @@ def _render_guides_index_page(generated_at: str) -> str:
 
 
 def _render_discovery_hubs(payload: dict[str, Any], emu_page_ids: set[str]) -> dict[str, str]:
-    """Useful, crawlable directories for distinct search intents; not keyword doorway pages."""
-    emulators = payload["emulators"]
-    games = payload["games"]
-    reports = payload["reports"]
+    """Render accessible, mobile-first card collections with progressive enhancement."""
+    emulators, games, reports = payload["emulators"], payload["games"], payload["reports"]
     by_id = {e["id"]: e for e in emulators}
     generated_at = payload["generatedAt"]
 
@@ -1335,32 +1327,49 @@ def _render_discovery_hubs(payload: dict[str, Any], emu_page_ids: set[str]) -> d
         href = f"../emulators/{e['id']}/" if e["id"] in emu_page_ids else f"https://github.com/{e['repo']}"
         return f'<a href="{esc(href)}">{esc(e["name"])}</a>'
 
-    def shell(path: str, title: str, description: str, heading: str, intro: str, content: str) -> str:
+    def badge(text: str, color: str = "") -> str:
+        return f'<span class="hub-badge {esc(color)}">{esc(text)}</span>'
+
+    def detail(label: str, value: str) -> str:
+        return f'<div><dt>{esc(label)}</dt><dd>{value}</dd></div>'
+
+    def group(label: str, cards: list[str]) -> str:
+        return f'<section class="hub-group" data-hub-group><h2>{esc(label)} <span class="hub-group-count" data-group-count>{len(cards)}</span></h2><div class="hub-grid">{"".join(cards)}</div></section>'
+
+    def shell(path: str, title: str, description: str, heading: str, intro: str, content: str, count: int, noun: str, help_text: str) -> str:
         canonical = f"{BASE_URL}/{path}/"
-        ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": heading,
-              "url": canonical, "description": description, "isPartOf": {"@type": "WebSite", "name": "PS5 EmuTrack", "url": f"{BASE_URL}/"}}
-        body = f'<p class="muted small"><a href="../">Home</a> / {esc(heading)}</p><h1>{esc(heading)}</h1><p class="lead">{esc(intro)}</p>{content}'
+        ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": heading, "url": canonical,
+              "description": description, "isPartOf": {"@type": "WebSite", "name": "PS5 EmuTrack", "url": f"{BASE_URL}/"}}
+        tabs = "".join(f'<a href="../{slug}/"{' aria-current="page"' if slug == path else ''}>{label}</a>' for slug, label in (("emulators", "Emulators"), ("compatibility", "Compatibility"), ("releases", "Releases")))
+        body = f"""<div class="discovery-hub" data-hub>
+          <div class="hub-hero"><p class="eyebrow"><a href="../">PS5 EmuTrack</a> / Browse</p><h1>{esc(heading)}</h1><p class="lead">{esc(intro)}</p><nav class="hub-tabs" aria-label="Browse tracker">{tabs}</nav></div>
+          <div class="hub-filter" data-hub-filter hidden><label for="hub-filter-input">Filter {esc(noun)}</label><input id="hub-filter-input" type="search" placeholder="Search this list…" autocomplete="off" /><p class="muted small" aria-live="polite" data-hub-count>{count} {esc(noun)}</p></div>
+          <p class="hub-empty" data-hub-empty hidden>No matches. Try a different search.</p>
+          {content}<aside class="hub-help">{help_text}</aside>
+        </div><script type="module" src="../assets/js/hubs.js"></script>"""
         return _page_shell(title=title, description=description, canonical=canonical, ld_blocks=[ld], body_html=body,
                            generated_at=generated_at, depth=1, og_type="website")
 
     directory_sections = []
     for key, label in registry.CATEGORIES.items():
-        rows = []
+        cards = []
         for e in sorted((e for e in emulators if e["category"] == key), key=lambda e: e["name"].lower()):
             release = e.get("release") or {}
             tag = esc(release.get("tag") or "No release tracked")
-            state = "Unavailable" if e.get("unavailable") else "Cached metadata" if e.get("stale") else "Live metadata"
+            state = "Unavailable" if e.get("unavailable") else "Cached" if e.get("stale") else "Live metadata"
+            state_class = "warn" if e.get("unavailable") or e.get("stale") else ""
             platforms = ", ".join(e.get("platforms", [])) or "Not specified"
             summary = e.get("summary") or "Community listing; compatibility not established."
-            rows.append(f'<tr><th scope="row">{emu_link(e)}</th><td>{esc(platforms)}</td><td>{tag}</td><td>{esc(state)}</td><td>{esc(summary)}</td></tr>')
-        if rows:
-            directory_sections.append(f'<section class="prose-card"><h2>{esc(label)} projects</h2><div class="table-wrap"><table><thead><tr><th>Project</th><th>Platform</th><th>Latest release</th><th>Data status</th><th>Scope</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div></section>')
+            cards.append(f'<article class="hub-card" data-hub-card><div class="hub-card-top"><h3>{emu_link(e)}</h3>{badge(state,state_class)}</div><p class="hub-repo">{esc(e["repo"])}</p><p class="hub-summary">{esc(summary)}</p><dl class="hub-meta">{detail("Platforms", esc(platforms))}{detail("Release", tag)}</dl><div class="hub-card-footer"><a href="https://github.com/{esc(e["repo"])}" target="_blank" rel="noopener noreferrer">GitHub repository ↗</a></div></article>')
+        if cards:
+            directory_sections.append(group(f"{label} projects", cards))
     directory = shell("emulators", "PS5 Emulator List: GitHub Projects & Ports | PS5 EmuTrack",
                       "Compare open-source PS5 emulators for Windows, Linux, macOS and Android. Browse GitHub projects, forks, release tags and experimental ports.",
-                      "PS5 emulator list and GitHub projects", f"Browse {len(emulators)} tracked PS5 and related PS4 projects by category. Being listed does not prove that a project can run commercial PS5 games.",
-                      '<div class="prose-card"><h2>Choosing a real PS5 emulator</h2><p>Start with a project’s own GitHub releases and check its <a href="../compatibility/">game compatibility reports</a>. Compare <a href="../guides/best-ps5-emulators-compared/">PS5 emulators</a> and check <a href="../guides/real-vs-fake-ps5-emulators/">download safety</a> before running binaries. See <a href="../guides/ps5-emulator-android/">Android and iOS research ports</a>.</p></div>' + "".join(directory_sections))
+                      "PS5 emulator list and GitHub projects", f"Browse {len(emulators)} tracked PS5 and related PS4 projects by category. Being listed does not prove commercial-game compatibility.",
+                      "".join(directory_sections), len(emulators), "projects",
+                      '<h2>Choose a real PS5 emulator</h2><p>Check the project’s own GitHub releases and <a href="../compatibility/">game compatibility reports</a>. Compare <a href="../guides/best-ps5-emulators-compared/">PS5 emulators</a>, read the <a href="../guides/real-vs-fake-ps5-emulators/">download safety guide</a> and explore <a href="../guides/ps5-emulator-android/">Android and iOS research ports</a>.</p>')
 
-    game_rows = []
+    game_cards = []
     for g in sorted(games, key=lambda g: g["title"].lower()):
         related = [r for r in reports if r["game"] == g["id"]]
         verified = [r for r in related if r.get("verified")]
@@ -1368,27 +1377,29 @@ def _render_discovery_hubs(payload: dict[str, Any], emu_page_ids: set[str]) -> d
         status = registry.STATUS_LABELS[best["status"]] if best else "No source-backed result"
         project = emu_link(by_id[best["emulator"]]) if best else "—"
         date = fmt_date(best["date"]) if best else "—"
-        game_rows.append(f'<tr><th scope="row"><a href="../games/{esc(g["id"])}/">{esc(g["title"])}</a></th><td>{esc(status)}</td><td>{project}</td><td>{esc(date)}</td><td>{len(verified)} / {len(related)}</td></tr>')
+        game_cards.append(f'<article class="hub-card" data-hub-card><div class="hub-card-top"><h3><a href="../games/{esc(g["id"])}/">{esc(g["title"])}</a></h3></div><div>{badge(status, "status-" + best["status"] if best else "")}</div><dl class="hub-meta">{detail("Emulator", project)}{detail("Report date", esc(date))}{detail("Source-backed / total", f"{len(verified)} / {len(related)}")}</dl><p class="hub-summary">{esc(best.get("notes", "")) if best else "No source-backed result yet."}</p><div class="hub-card-footer"><a href="../games/{esc(g["id"])}/">View game reports →</a></div></article>')
     compatibility = shell("compatibility", "PS5 Emulator Game Compatibility List & Test Results | EmuTrack",
                           "Check which PS5 games boot, reach menus or gameplay, or are reported playable. Compare dated emulator compatibility reports and evidence.",
-                          "PS5 emulator game compatibility list", f"Explore {len(games)} games and {len(reports)} dated test reports. Each game page lists source links, emulator builds and hardware where available.",
-                          '<div class="prose-card"><h2>What compatibility status means</h2><p>This table reports the best source-backed result for each title, not a promise that a current build runs it on your PC. A source-backed result is not an independent reproduction. Nothing, Boots, Menus, In-Game and Playable are different levels. <a href="../games/gta-vi/">GTA VI</a> gameplay is experimental; <a href="../games/gta-v/">GTA V</a> has a maintainer-approved Playable report on SharpEmu.</p></div><section class="prose-card"><h2>Game compatibility results</h2><div class="table-wrap"><table><thead><tr><th>Game</th><th>Best source-backed status</th><th>Emulator</th><th>Report date</th><th>Source-backed / total</th></tr></thead><tbody>' + "".join(game_rows) + '</tbody></table></div></section>')
+                          "PS5 emulator game compatibility list", f"Explore {len(games)} games and {len(reports)} dated test reports. See the best source-backed result per game, build and hardware details.",
+                          group("Game compatibility results", game_cards), len(games), "games",
+                          '<h2>What compatibility status means</h2><p>A source-backed result is not an independent reproduction or a guarantee on every device. Nothing, Boots, Menus, In-Game and Playable are different levels. <a href="../games/gta-vi/">GTA VI</a> gameplay is experimental. <a href="../games/gta-v/">GTA V</a> has a maintainer-approved Playable report on SharpEmu.</p>')
 
     released = sorted((e for e in emulators if (e.get("release") or {}).get("publishedAt")), key=lambda e: e["release"]["publishedAt"], reverse=True)
-    release_rows = []
+    release_cards = []
     for e in released:
         rel = e["release"]
         url = str(rel.get("url") or "")
         release_text = esc(rel.get("tag") or rel.get("name") or "Release")
-        link = f'<a href="{esc(url)}" target="_blank" rel="noopener noreferrer">{release_text}</a>' if url.startswith("https://github.com/") else release_text
+        link = f'<a href="{esc(url)}" target="_blank" rel="noopener noreferrer">{release_text} ↗</a>' if url.startswith("https://github.com/") else release_text
         release_type = "Pre-release" if rel.get("prerelease") else "Release"
         if e.get("stale"):
             release_type += " · Cached"
-        release_rows.append(f'<tr><th scope="row">{emu_link(e)}</th><td>{link}</td><td>{esc(fmt_date(rel["publishedAt"]))}</td><td>{esc(release_type)}</td></tr>')
+        release_cards.append(f'<article class="hub-card" data-hub-card><div class="hub-card-top"><h3>{emu_link(e)}</h3>{badge(release_type)}</div><p class="hub-repo">{esc(e["repo"])}</p><dl class="hub-meta">{detail("Published", esc(fmt_date(rel["publishedAt"])))}{detail("Version", link)}</dl><p class="hub-summary">{esc(truncate_words(rel.get("notes") or e.get("summary") or "Release notes available on GitHub.", 190))}</p><div class="hub-card-footer"><a href="https://github.com/{esc(e["repo"])}/releases" target="_blank" rel="noopener noreferrer">All GitHub releases ↗</a></div></article>')
     releases = shell("releases", "Latest PS5 Emulator Releases & GitHub Updates | EmuTrack",
                      "Follow the newest PS5 emulator releases and pre-releases by date. Compare KytyPS5, SharpEmu, AnyPS5 and more direct GitHub release links.",
-                     "Latest PS5 emulator releases and GitHub updates", "Follow the newest published release for each tracked project, sorted by date. Links go to GitHub; there are no rehosted binaries, BIOS or game files here.",
-                     '<div class="prose-card"><h2>Before downloading a PS5 emulator</h2><p>New versions do not necessarily improve game compatibility. Review <a href="../compatibility/">test reports</a> and <a href="../guides/real-vs-fake-ps5-emulators/">verify the original repository</a>. Projects without a published release are in the <a href="../emulators/">full directory</a>.</p></div><section class="prose-card"><h2>Latest release by project</h2><div class="table-wrap"><table><thead><tr><th>Project</th><th>GitHub release</th><th>Published</th><th>Type</th></tr></thead><tbody>' + "".join(release_rows) + '</tbody></table></div></section>')
+                     "Latest PS5 emulator releases and GitHub updates", "Follow the newest published release for each tracked project, sorted by date. Links go to GitHub; no rehosted binaries or game files.",
+                     group("Latest release by project", release_cards), len(released), "releases",
+                     '<h2>Before downloading a PS5 emulator</h2><p>New versions do not necessarily improve compatibility. Read the <a href="../compatibility/">test reports</a>, <a href="../guides/real-vs-fake-ps5-emulators/">verify the original repository</a>, and browse projects without a release in the <a href="../emulators/">directory</a>.</p>')
     return {"emulators": directory, "compatibility": compatibility, "releases": releases}
 
 

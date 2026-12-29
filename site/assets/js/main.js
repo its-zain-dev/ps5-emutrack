@@ -1691,6 +1691,32 @@ async function init() {
     renderLegend(data.statuses);
     renderCompatibility();
     updateCompareBar();
+    // Header forms on every static page submit here; reuse the same indexed search.
+    const request = new URLSearchParams(window.location.search).get('search')?.trim();
+    if (request) {
+      const headerInput = document.getElementById('header-site-search');
+      if (headerInput) headerInput.value = request;
+      if (els.globalSearch) els.globalSearch.value = request;
+      const normalize = value => String(value || '').toLowerCase().replace(/[\s._-]+/g, '');
+      const exactGame = data.games.find(g => [g.title, ...(g.aliases || [])].some(v => normalize(v) === normalize(request)));
+      const games = data.games.filter(g => scoreTokens(request, g.title, [g.developer, ...(g.aliases || [])]) > 0);
+      const emulators = data.emulators.filter(e => scoreTokens(request, e.name, emulatorSearchFields(e)) > 0);
+      if (exactGame || (!emulators.length && games.length)) {
+        if (exactGame) jumpToGame(exactGame.id, exactGame.title);
+        else jumpToGame(null, request);
+      } else {
+        state.q = request;
+        state.includeInactive = true;
+        if (games.length) state.gameQuery = request;
+        setEmulatorsFolded(false);
+        syncFilterControls();
+        renderCategoryChips(data);
+        renderEmulators();
+        renderCompatibility();
+        writeUrlState();
+        document.getElementById('emulators')?.scrollIntoView({ block: 'start' });
+      }
+    }
   } catch (err) {
     console.error('Failed to load data.json', err);
     if (els.emuGrid) {
