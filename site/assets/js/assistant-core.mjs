@@ -88,3 +88,45 @@ export function makeMessages(question,facts,{generatedAt,previousQuestion}={}) {
     {role:'user',content:`Tracker snapshot: ${cap(generatedAt||'unknown',60)}.\nDATA:\n${context}\nEND DATA.\n${previousQuestion?`Previous topic: ${cap(previousQuestion,400)}\n`:''}Question: ${cap(question,600)}`}
   ];
 }
+
+export const KILO_API = 'https://ai-gateway.kilo.ai/api/v1';
+export const KILO_MODEL = 'kilo-auto/free';
+// Use only the providers' documented anonymous/free routes. Never attach a key or cookie.
+function deadline(parent, ms) {
+  const child = new AbortController();
+  const abort = () => child.abort(parent.reason);
+  if (parent.aborted) abort(); else parent.addEventListener('abort', abort, {once:true});
+  const timer = setTimeout(()=>child.abort('provider-timeout'),ms);
+  return {signal:child.signal, dispose:()=>{clearTimeout(timer);parent.removeEventListener('abort',abort);}};
+}
+async function completion(fetchImpl, url, model, messages, maxTokens, signal) {
+  const response=await fetchImpl(`${url}/chat/completions`,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({model,messages,max_tokens:maxTokens,temperature:0.2,stream:false}),signal});
+  if(!response.ok)throw new Error('Cloud temporarily unavailable');
+  const result=await response.json();const choice=result.choices?.[0];const answer=choice?.message?.content;
+  // Some providers return HTTP 200 with an empty answer or hidden reasoning only.
+  if(typeof answer!=='string'||!answer.trim())throw new Error('No usable answer');
+  return {text:answer.trim(),model:result.model||model,truncated:choice.finish_reason==='length'};
+}
+export async function askCloud(messages, question, {signal, fetchImpl=fetch, onStatus=()=>{}, kiloTimeout=30000}={}) {
+  const parent=signal||new AbortController().signal;
+  if(parent.aborted)throw new Error('Cancelled');
+  const started=Date.now(), primary=deadline(parent,kiloTimeout);
+  try {
+    onStatus('Asking an available Kilo Gateway free model…');
+    const answer=await completion(fetchImpl,KILO_API,KILO_MODEL,messages,800,primary.signal);
+    if(parent.aborted)throw new Error('Cancelled');
+    return {...answer,provider:'Kilo AI',elapsed:Math.round((Date.now()-started)/100)/10};
+  } catch(error) {
+    // No retry against Kilo: if the independent fallback is not available, show the sources.
+    if(parent.aborted)throw error;
+  } finally {primary.dispose();}
+  if(parent.aborted)throw new Error('Cancelled');
+  onStatus('Trying an alternative free cloud model…');
+  const catalog=await fetchImpl(`${API}/models`,{signal:parent,credentials:'omit'});
+  if(!catalog.ok)throw new Error('Cloud temporarily unavailable');
+  const model=selectModel((await catalog.json()).data||[],question);
+  if(!model||parent.aborted)throw new Error('Cloud temporarily unavailable');
+  const answer=await completion(fetchImpl,API,model,messages,384,parent);
+  if(parent.aborted)throw new Error('Cancelled');
+  return {...answer,provider:'AI Horde',elapsed:Math.round((Date.now()-started)/100)/10};
+}

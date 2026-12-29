@@ -1,7 +1,7 @@
-import { API, retrieve, selectModel, makeMessages } from './assistant-core.mjs';
+import { retrieve, makeMessages, askCloud } from './assistant-core.mjs';
 const $=s=>document.querySelector(s);
 const form=$('#ai-form'), field=$('#ai-question'), send=$('#ai-send'), cancel=$('#ai-cancel'), status=$('#ai-status'), log=$('#ai-log'), clear=$('#ai-clear');
-let snapshot=null, active=null, lastQuestion='', models=null, modelAt=0;
+let snapshot=null, active=null, lastQuestion='';
 const setStatus=(s)=>{status.textContent=s;};
 function bubble(role,text) {
   const el=document.createElement('article');el.className=`ai-message ${role}`;
@@ -15,8 +15,7 @@ function sources(el,facts) {
 }
 function busy(value){send.disabled=value;field.disabled=value;cancel.hidden=!value;clear.disabled=value;}
 async function loadSnapshot(signal){if(snapshot)return snapshot;const r=await fetch('../data.json',{signal,cache:'no-cache'});if(!r.ok)throw new Error('Tracker data unavailable');snapshot=await r.json();return snapshot;}
-async function loadModels(signal){if(models&&Date.now()-modelAt<60000)return models;const r=await fetch(`${API}/models`,{signal,credentials:'omit'});if(!r.ok)throw new Error('Cloud temporarily unavailable');models=(await r.json()).data||[];modelAt=Date.now();return models;}
-function endText(text, model, elapsed, facts){const el=bubble('ai',text);const meta=document.createElement('p');meta.className='ai-meta';meta.textContent=model?`AI Horde · ${model} · ${elapsed}s`:'Tracker data only · No AI answer';el.append(meta);sources(el,facts);return el;}
+function endText(text, model, elapsed, facts, provider=''){const el=bubble('ai',text);const meta=document.createElement('p');meta.className='ai-meta';meta.textContent=model?`${provider} · ${model} · ${elapsed}s`:'Tracker data only · No AI answer';el.append(meta);sources(el,facts);return el;}
 form.addEventListener('submit',async e=>{
   e.preventDefault();if(active)return;const question=field.value.trim().slice(0,600);if(!question)return;
   if(!$('#ai-consent').checked){setStatus('Please confirm the cloud processing notice before sending.');$('#ai-consent').focus();return;}
@@ -25,16 +24,9 @@ form.addEventListener('submit',async e=>{
     setStatus('Searching the tracker snapshot…');const data=await loadSnapshot(controller.signal);facts=retrieve(data,question,prior);
     if(!facts.length){endText('I could not find relevant emulator or game records. Try a project name, game title, platform, or release.',null,0,[]);return;}
     lastQuestion=question;
-    setStatus('Finding an available cloud model…');const model=selectModel(await loadModels(controller.signal),question);
-    if(!model){endText('The AI service is busy or temporarily unavailable. Please try again later. These are the matching tracker records.',null,0,facts);return;}
-    setStatus(`Waiting for ${model.replace('koboldcpp/','')} in the free cloud queue…`);const started=performance.now();
-    const r=await fetch(`${API}/chat/completions`,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({model,messages:makeMessages(question,facts,{generatedAt:data.generatedAt,previousQuestion:prior}),max_tokens:384,temperature:0.2,stream:false}),signal:controller.signal});
-    elapsed=Math.round((performance.now()-started)/100)/10;
-    if(!r.ok)throw new Error('Cloud temporarily unavailable');
-    const result=await r.json();const answer=result.choices?.[0]?.message?.content;
-    if(typeof answer!=='string'||!answer.trim())throw new Error('The cloud returned no usable answer');
-    const truncated = result.choices?.[0]?.finish_reason === 'length';
-    endText(answer.trim() + (truncated ? '\n\nThe response may be incomplete. Check the source records below.' : ''),result.model||model,elapsed,facts);
+    const result=await askCloud(makeMessages(question,facts,{generatedAt:data.generatedAt,previousQuestion:prior}),question,{signal:controller.signal,onStatus:setStatus});
+    elapsed=result.elapsed;
+    endText(result.text + (result.truncated ? '\n\nThe response may be incomplete. Check the source records below.' : ''),result.model,elapsed,facts,result.provider);
   }catch(error){
     const cancelled=controller.signal.aborted;const text=cancelled&&controller.signal.reason==='cancelled'?'Stopped waiting for the cloud response.':'The AI service is busy or temporarily unavailable. Please try again later.';
     endText(`${text} ${facts.length?'Here are the matching tracker records.':''}`,null,elapsed,facts);
