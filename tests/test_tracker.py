@@ -424,6 +424,9 @@ class SeoTests(unittest.TestCase):
             for page in pages:
                 text = page.read_text(encoding="utf-8")
                 self.assertIn('name="search"', text, str(page))
+                self.assertIn('data-header-search', text, str(page))
+                self.assertIn('aria-expanded="false"', text, str(page))
+                self.assertIn('assets/js/header-search.js', text, str(page))
             for path in (site / "games" / "gta-vi" / "index.html", site / "emulators" / "kytyps5" / "index.html"):
                 text = path.read_text(encoding="utf-8")
                 self.assertIn('class="hub-card"', text)
